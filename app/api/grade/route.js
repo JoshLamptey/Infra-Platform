@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { gradeObjective, gradeOpenEnded } from "@/lib/grading";
+import { gradeAny } from "@/lib/gradeAny";
 
 // Re-grades an existing submission. Useful after editing a rubric, or
 // to retry a submission that was left "needs manual review" because
@@ -34,18 +34,8 @@ export async function POST(request) {
   }
 
   const question = submission.questions;
-  const questionShape = {
-    id: question.id,
-    type: question.type,
-    prompt: question.prompt,
-    rubric: question.rubric,
-    maxScore: question.max_score,
-  };
-
-  const result =
-    question.type === "mcq"
-      ? gradeObjective(questionShape, submission.answer_text, question.correct_answer)
-      : await gradeOpenEnded(questionShape, submission.answer_text);
+  // gradeAny dispatches on question.type: mcq, open, or code.
+  const result = await gradeAny(question, submission.answer_text);
 
   const admin = createAdminClient();
   const { data: grade, error: gradeError } = await admin
@@ -56,6 +46,7 @@ export async function POST(request) {
       max_score: result.maxScore,
       feedback: result.feedback,
       graded_by: result.gradedBy,
+      details: result.details ?? null,
     })
     .select()
     .single();

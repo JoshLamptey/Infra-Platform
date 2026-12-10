@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import CodeQuestionCard from "@/components/code/CodeQuestionCard";
 
 function QuestionCard({ question, initialSubmission, attemptCount }) {
   const [isRetrying, setIsRetrying] = useState(false);
@@ -158,11 +159,19 @@ export default function QuizRunner({ quiz, existingSubmissionsByQuestion, attemp
           <p className="text-xs font-mono text-textMuted mb-2">
             Question {index + 1} of {quiz.questions.length}
           </p>
-          <QuestionCard
-            question={question}
-            initialSubmission={retakeKey === 0 ? existingSubmissionsByQuestion[question.id] : null}
-            attemptCount={attemptCountByQuestion[question.id] ?? 0}
-          />
+          {question.type === "code" ? (
+            <CodeQuestionCard
+              question={question}
+              initialSubmission={retakeKey === 0 ? existingSubmissionsByQuestion[question.id] : null}
+              attemptCount={attemptCountByQuestion[question.id] ?? 0}
+            />
+          ) : (
+            <QuestionCard
+              question={question}
+              initialSubmission={retakeKey === 0 ? existingSubmissionsByQuestion[question.id] : null}
+              attemptCount={attemptCountByQuestion[question.id] ?? 0}
+            />
+          )}
         </div>
       ))}
     </div>

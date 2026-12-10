@@ -2,6 +2,7 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import QuizRunner from "@/components/QuizRunner";
+import { getStarterCode } from "@/lib/codeContent";
 
 export default async function QuizPage({ params }) {
   const supabase = createClient();
@@ -50,6 +51,7 @@ export default async function QuizPage({ params }) {
       type: q.type,
       prompt: q.prompt,
       maxScore: q.max_score,
+      starterCode: q.type === "code" ? getStarterCode(q.external_id) : undefined,
     }));
 
   return (

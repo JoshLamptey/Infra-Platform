@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Workflow, LogOut, Route, BarChart3, ShieldCheck } from "lucide-react";
+import { Workflow, LogOut, Route, BarChart3, ShieldCheck, Terminal } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function AppHeader({ isAdmin = false }) {
@@ -44,6 +44,7 @@ export default function AppHeader({ isAdmin = false }) {
         <nav className="flex items-center gap-3 sm:gap-5 shrink-0" aria-label="Main">
           <NavLink href="/" label="pipeline" Icon={Route} />
           <NavLink href="/analytics" label="analytics" Icon={BarChart3} />
+          <NavLink href="/sandbox" label="sandbox" Icon={Terminal} />
           {isAdmin && <NavLink href="/admin" label="admin" Icon={ShieldCheck} />}
           <button
             type="button"
