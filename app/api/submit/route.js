@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { gradeObjective, gradeOpenEnded } from "@/lib/grading";
+import { gradeAny } from "@/lib/gradeAny";
 
 export async function POST(request) {
   const { questionId, answerText } = await request.json();
@@ -44,18 +44,8 @@ export async function POST(request) {
     return NextResponse.json({ error: "Question not found" }, { status: 404 });
   }
 
-  const questionShape = {
-    id: question.id,
-    type: question.type,
-    prompt: question.prompt,
-    rubric: question.rubric,
-    maxScore: question.max_score,
-  };
-
-  const result =
-    question.type === "mcq"
-      ? gradeObjective(questionShape, answerText, question.correct_answer)
-      : await gradeOpenEnded(questionShape, answerText);
+  // gradeAny dispatches on question.type: mcq, open, or code.
+  const result = await gradeAny(question, answerText);
 
   // Grades are server-authored — written with the admin client since
   // `grades` intentionally has no client-side insert policy.
@@ -68,6 +58,7 @@ export async function POST(request) {
       max_score: result.maxScore,
       feedback: result.feedback,
       graded_by: result.gradedBy,
+      details: result.details ?? null,
     })
     .select()
     .single();

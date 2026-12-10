@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getModulesWithStatus } from "@/lib/moduleStatus";
 import PipelineNav from "@/components/PipelineNav";
+import { groupByTrack } from "@/lib/tracks";
 
 export default async function HomePage() {
   const supabase = createClient();
@@ -26,7 +27,14 @@ export default async function HomePage() {
           load curriculum content into Supabase.
         </div>
       ) : (
-        <PipelineNav modules={modules} />
+        <div className="space-y-10">
+          {groupByTrack(modules).map((track) => (
+            <section key={track.id}>
+              <h2 className="text-sm font-mono text-accent mb-3">{track.label}</h2>
+              <PipelineNav modules={track.modules} />
+            </section>
+          ))}
+        </div>
       )}
     </main>
   );
