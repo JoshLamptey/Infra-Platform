@@ -72,7 +72,7 @@ async function main() {
     if (existingSession) {
       await supabase
         .from("sessions")
-        .update({ scheduled_date: entry.scheduledDate, status: entry.status })
+        .update({ scheduled_date: entry.scheduledDate })
         .eq("id", existingSession.id);
     } else {
       await supabase.from("sessions").insert({
