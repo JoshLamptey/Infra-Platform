@@ -1,0 +1,49 @@
+{
+  "slug": "cs-01-quiz",
+  "moduleSlug": "cs-01-toolchain-types",
+  "title": "C# 1 Quiz — Toolchain, types and control flow",
+  "questions": [
+    {
+      "id": "cs1q1",
+      "type": "code",
+      "maxScore": 10,
+      "prompt": "SumTo. Complete Solution.SumTo(int n) so it returns 1 + 2 + ... + n as a long. If n is zero or negative, return 0. The tests include n = 100000, so think about what type your running total has.\n\nRun tests is practice and is not saved; Submit is graded.",
+      "rubric": "A good solution accumulates in a long (or uses a closed form such as n * (n + 1L) / 2 with the multiplication done in long) so that n = 100000 does not overflow. It returns 0 for n <= 0, either through the loop bounds or an explicit check. It is a simple for loop or the closed form, with no recursion or needless allocation. Python contrast worth mentioning: a Python int never overflows, but an int accumulator in C# wraps around silently. The learner must not write a Main method."
+    },
+    {
+      "id": "cs1q2",
+      "type": "code",
+      "maxScore": 10,
+      "prompt": "Average. Solution.Average(int a, int b) should return the exact average of two ints, so Average(3, 4) must be 3.5, but it has a bug. Fix it. Stretch: make it correct even when both numbers are close to 2,000,000,000.",
+      "rubric": "Best answer: ((double)a + b) / 2, or a / 2.0 + b / 2.0. Converting to double before adding means the sum cannot overflow an int, and the division is floating point. Acceptable but weaker: (a + b) / 2.0, which fixes the lost fraction but can still overflow when a + b exceeds int.MaxValue. Poor: casting after the division, such as (double)((a + b) / 2), which keeps the bug. Python contrast: in Python, / on ints always gives a float; in C# the operand types decide the result type."
+    },
+    {
+      "id": "cs1q3",
+      "type": "code",
+      "maxScore": 10,
+      "prompt": "FizzBuzz. Complete Solution.FizzBuzz(int n): return \"Fizz\" if n is divisible by 3, \"Buzz\" if it is divisible by 5, \"FizzBuzz\" if it is divisible by both, and otherwise n written as text (so 7 becomes \"7\"). Hint: n.ToString() turns a number into a string.",
+      "rubric": "A good solution tests divisibility by both 3 and 5 first (n % 15 == 0, or n % 3 == 0 && n % 5 == 0) before the single cases, or builds the result from parts. It uses % with == (conditions must be bool; there is no truthiness in C#), returns n.ToString() for the fallback, and has no redundant branches or deep nesting. Python contrast: str(n) corresponds to n.ToString(), and elif corresponds to else if."
+    },
+    {
+      "id": "cs1q4",
+      "type": "open",
+      "maxScore": 10,
+      "prompt": "Predict what each of these five lines prints in C#, explain every result, and say what the closest Python expression gives.\n\nConsole.WriteLine(7 / 2);\nConsole.WriteLine(-7 / 2);\nConsole.WriteLine(-7 % 3);\nConsole.WriteLine('a' + 1);\nConsole.WriteLine(7 / 2.0);",
+      "rubric": "Maximum 10 points. Values, 1 point each (5 total): 3, -3, -1, 98, 3.5. Explanations, 1 point each (5 total): (1) when both operands are int the division is integer division and the result is an int, so the fraction is discarded; (2) integer division truncates toward zero, so -7 / 2 is -3, whereas Python's // floors to -4; (3) % takes the sign of the left operand (the dividend), so -7 % 3 is -1, whereas Python gives 2; (4) 'a' is a char, which is promoted to int (97) in arithmetic, so the result is the int 98, not the char 'b' (a (char) cast would be needed), whereas Python raises a TypeError for 'a' + 1 and needs ord('a') + 1 to get 98; (5) 7 / 2.0 is floating-point division because one operand is a double, giving 3.5, and Python's / always gives a float (7 / 2 is 3.5) while // gives the integer 3. Give partial credit generously for correct reasoning in the learner's own words. Deduct for claiming that C# integer division floors or rounds."
+    },
+    {
+      "id": "cs1q5",
+      "type": "open",
+      "maxScore": 10,
+      "prompt": "What does this code print in C#, and why?\n\nint x = int.MaxValue;\nx = x + 1;\nConsole.WriteLine(x);\n\nThen explain (a) what Python would do with the same arithmetic, (b) two ways to make C# report the problem instead of continuing, and (c) why the single line int big = int.MaxValue + 1; is rejected by the compiler even though the code above builds fine.",
+      "rubric": "Maximum 10 points. (3) It prints -2147483648: a 32-bit int wraps around silently (two's complement) because C# arithmetic is unchecked by default; no exception is thrown. (1) Python ints have arbitrary precision, so the answer would be 2147483648. (3) Two ways to detect it: wrap the arithmetic in a checked expression or block so it throws OverflowException; set <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow> in the project file. Also acceptable as a bonus but not a detection method: use a wider type such as long, and cast one operand before the operation. (2) int.MaxValue + 1 is a constant expression, so the compiler evaluates it itself and rejects the overflow with error CS0220; in the first example x is a variable whose value is only known at run time, so the compiler cannot see the overflow; unchecked(...) would allow the constant. (1) A correct fix for real code, such as using long or casting one operand before the operation, for example (long)a * a."
+    },
+    {
+      "id": "cs1q6",
+      "type": "open",
+      "maxScore": 10,
+      "prompt": "A colleague says: \"var makes C# dynamically typed, just like Python.\" Is that right? Explain what var actually does, and what happens if you write var count = 3; and later count = \"three\";. Give two concrete examples of mistakes that C# reports when you build (name the error code or quote the message if you can) but that Python would only reveal when the line runs. Finally, name one real cost of static typing for someone coming from Python.",
+      "rubric": "Maximum 10 points. (2) The claim is wrong: var is still statically typed. (2) var tells the compiler to infer the type from the initializer at compile time; the variable's type is then fixed, and var requires an initializer (var x; is error CS0818). (2) Assigning a string to count produces a compile error, CS0029: cannot implicitly convert type 'string' to 'int'. (2) Two valid examples, 1 point each, such as: wrong type assigned (CS0029); using an unassigned variable (CS0165); narrowing a double to an int without a cast (CS0266); misspelled or missing method or member (CS1061); using a loop variable outside its loop (CS0103); a non-bool condition such as if (items) (CS0029). (2) A real cost, for example: more ceremony because types must be written or inferable; explicit casts needed for narrowing; compile errors can block quick experiments; harder to write code that accepts many shapes of data without interfaces or generics. Do not require mention of the dynamic keyword, but do not penalize it if correct."
+    }
+  ]
+}
